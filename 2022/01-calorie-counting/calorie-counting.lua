@@ -1,6 +1,7 @@
-local input for i = 1, #arg do
-  if arg[i] == '-i' and arg[i+1] then
-    input_file = assert(io.open(arg[i+1], 'r'))
+local input
+for i = 1, #arg do
+  if arg[i] == '-i' and arg[i + 1] then
+    input_file = assert(io.open(arg[i + 1], 'r'))
   end
 end
 
@@ -9,17 +10,17 @@ local inventory = {}
 
 for line in input_file:lines() do
   if line:match("^%d+$") then
-    inventory[#inventory+1] = tonumber(line)
+    inventory[#inventory + 1] = tonumber(line)
   else
     if #inventory > 0 then
-      inventories[#inventories+1] = inventory
+      inventories[#inventories + 1] = inventory
       inventory = {}
     end
   end
 end
 
 if #inventory > 0 then
-  inventories[#inventories+1] = inventory
+  inventories[#inventories + 1] = inventory
   inventory = nil
 end
 
@@ -29,22 +30,22 @@ end
 local function compare(a, b) return a > b end
 
 local function heap_insert(heap, value)
-  heap[#heap+1] = value
+  heap[#heap + 1] = value
 
   if #heap == 1 then return end
 
   local i = #heap
-  local parent = i//2
+  local parent = i // 2
   while i > 1 and compare(heap[i], heap[parent]) do
     heap[i], heap[parent] = heap[parent], heap[i]
 
     i = parent
-    parent = i//2
+    parent = i // 2
   end
 end
 
 local function heapify(heap, root)
-  local l, r = root*2, root*2+1
+  local l, r = root * 2, root * 2 + 1
   local next = root
   if heap[l] and compare(heap[l], heap[root]) then
     next = l
@@ -88,7 +89,7 @@ end
 
 local max = {}
 for i = 1, 3, 1 do
-  max[#max+1] = extract_root(heap)
+  max[#max + 1] = extract_root(heap)
 end
 
 
