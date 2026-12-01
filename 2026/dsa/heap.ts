@@ -2,11 +2,9 @@ export type Comparator<T> = (a: T, b: T) => number
 
 export class Heap<T> {
   data: T[] = [];
-  maxSize: number;
   comp: Comparator<T>;
 
-  constructor(maxSize: number, comp: Comparator<T>) {
-    this.maxSize = maxSize;
+  constructor(comp: Comparator<T>) {
     this.comp = comp;
   }
 
@@ -32,14 +30,19 @@ export class Heap<T> {
   }
 
   _bubbledown(i: number): void {
-    if (this.maxSize > this._rchild(i)) {
+    const left = this._lchild(i);
+    const right = this._rchild(i);
+    const max = i;
+
+    if (left < this.data.length && this.comp());
+    if (this.data.length > this._rchild(i)) {
       if (this.comp(this.data[this._lchild(i)], this.data[this._rchild(i)]) == -1) {
         const temp: T = this.data[this._lchild(i)]
         this.data[this._lchild(i)] = this.data[this._rchild(i)]
         this.data[this._rchild(i)] = temp
       }
     }
-    if (this.maxSize > this._lchild(i) &&
+    if (this.data.length > this._lchild(i) &&
         this.comp(this.data[i], this.data[this._lchild(i)]) == -1) {
         const temp: T = this.data[i]
         this.data[i] = this.data[this._lchild(i)]
@@ -50,30 +53,30 @@ export class Heap<T> {
   }
 
   push(key: T): void {
-    const newSize: number = this.data.push(key);
-    this._bubbleup(newSize - 1);
-
-    if (newSize > this.maxSize) this.data.pop();
+    const length = this.data.push(key);
+    this._bubbleup(length - 1);
   }
 
-  pop(): T {
+  pop(): T | undefined {
+    if (this.data.length == 0) return undefined;
+
     const key = this.data[0];
-    const last = Math.min(this.data.length, this.maxSize) - 1;
+    const last = this.data.length - 1;
 
     this.data[0] = this.data[last];
+    this.data.pop();
     this._bubbledown(0);
 
     return key
   }
 
-  peek(): T {
+  peek(): T | undefined {
     return this.data[0];
   }
 
   fromArray(arr: Array<T>): void {
-    const last = Math.min(this.maxSize, arr.length) - 1;
-    this.data = arr.slice(0, last);
-    for (let i = this.data.length - 3; i >= 0; i--) {
+    this.data = [...arr]
+    for (let i = this._parent(this.data.length - 1); i >= 0; i--) {
       this._bubbledown(i);
     }
   }
