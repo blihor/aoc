@@ -3,6 +3,8 @@ import { type Comparator, Heap } from "./dsa/heap.ts";
 
 const args = process.argv.slice(2);
 const mode = args[0];
+const part = args[1];
+
 const content = await fs.readFile(`inputs/01.${mode}`, "utf-8");
 const input = content
   .trim()
@@ -18,17 +20,16 @@ for (const id of input) {
   entryCountMap.set(id, qty + 1);
 }
 
-const six = [...entryCountMap.entries()].filter((a) => a[1] == 6);
-console.log(six);
-
 const comp: Comparator<number[]> = (a: number[], b: number[]) => {
-  return a[1] > b[1] ? 1 : a[1] < b[1] ? - 1 : 0;
+  const res = a[1] > b[1] ? 1 : a[1] < b[1] ? - 1 : 0;
+
+  return part == 1 ? res : -res;
 };
 const heap: Heap<number[]> = new Heap<number[]>(comp);
 heap.fromArray([...entryCountMap.entries()]);
 
 let res = 1;
-for (let i = 0; i < heap.data.length; i++) {
+for (let i = 0; i < 3; i++) {
   const key = heap.pop();
   if (key) res *= key[0];
 }

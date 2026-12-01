@@ -32,24 +32,24 @@ export class Heap<T> {
   _bubbledown(i: number): void {
     const left = this._lchild(i);
     const right = this._rchild(i);
-    const max = i;
+    let max = i;
 
-    if (left < this.data.length && this.comp());
-    if (this.data.length > this._rchild(i)) {
-      if (this.comp(this.data[this._lchild(i)], this.data[this._rchild(i)]) == -1) {
-        const temp: T = this.data[this._lchild(i)]
-        this.data[this._lchild(i)] = this.data[this._rchild(i)]
-        this.data[this._rchild(i)] = temp
-      }
+    if (left < this.data.length && this.comp(this.data[left], this.data[max]) == 1) {
+      max = left;
     }
-    if (this.data.length > this._lchild(i) &&
-        this.comp(this.data[i], this.data[this._lchild(i)]) == -1) {
-        const temp: T = this.data[i]
-        this.data[i] = this.data[this._lchild(i)]
-        this.data[this._lchild(i)] = temp
 
-        this._bubbledown(this._lchild(i))
+    if (right < this.data.length && this.comp(this.data[right], this.data[max]) == 1) {
+      max = right;
     }
+
+    if (max != i) {
+      const temp = this.data[i];
+      this.data[i] = this.data[max];
+      this.data[max] = temp;
+
+      this._bubbledown(max);
+    }
+
   }
 
   push(key: T): void {
