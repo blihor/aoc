@@ -6,8 +6,9 @@ const args = process.argv.slice(2);
 const mode = args[0];
 const part = args[1];
 
-const instructions = await fs.readFile(`inputs/02.in`, "utf-8");
+let instructions = await fs.readFile(`inputs/02.in`, "utf-8");
 
+const waypoints = "roygbv";
 const waypointsMap = new Map([
   ["r", 0],
   ["o", 1],
@@ -32,6 +33,31 @@ function getDistance(instructions: string): number {
   return distance;
 }
 
+function rearrange(instructions: string): string {
+  let instValues = [];
+  for (const inst of instructions.trim()) {
+    let value = waypointsMap.get(inst);
+    assert.notEqual(value, undefined);
+
+    value = value == 0 ? 6 : value;
+    instValues.push(value);
+  }
+
+  for (let i = 1; i < instValues.length; i++) {
+    for (let j = i; j > 0 && instValues[j] > instValues[j-1]; j--) {
+      [instValues[j], instValues[j-1]] = [instValues[j-1], instValues[j]];
+    }
+  }
+
+  let rearrenged = "";
+  const wayipointsCount = waypoints.length;
+  for (const value of instValues) {
+    rearrenged += waypoints[value%wayipointsCount];
+  }
+
+  return rearrenged;
+}
+
 function test() {
   it("obbvb", () => {
     const distance = getDistance("obbvb");
@@ -49,11 +75,20 @@ function test() {
     const distance = getDistance("vvvvvv");
     assert.equal(distance, 35);
   });
+  it("rybryb", () => {
+    const rearranged = rearrange("rybryb");
+    assert.equal(rearranged, "rrbbyy");
+    const distance = getDistance(rearranged);
+    assert.equal(distance, 32);
+  });
 }
 
 if (mode == "test") {
   test();
 } else {
+  if (part == 2) {
+    instructions = rearrange(instructions);
+  }
   const distance = getDistance(instructions);
   console.log(distance);
 }
